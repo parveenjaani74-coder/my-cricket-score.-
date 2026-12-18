@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d32">
+<title>My Cricket Scorer</title>
+<style>
+:root{--green:#123d32;--gold:#f3c969;--bg:#f3f6f4;--card:#fff;--ink:#17231e;--muted:#65736c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Arial,sans-serif;color:var(--ink)}
+header{background:var(--green);color:white;padding:18px 16px 22px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:750;letter-spacing:.3px}
+.pill{font-size:12px;background:#28594b;padding:6px 10px;border-radius:20px}
+main{max-width:620px;margin:auto;padding:14px}
+.card{background:var(--card);border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 3px 14px #183a2910}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+input{width:100%;padding:11px;border:1px solid #d8e1dc;border-radius:10px;font-size:16px;background:#fff}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score{background:var(--green);color:white;border-radius:17px;padding:18px}
+.scoreline{display:flex;align-items:end;justify-content:space-between;gap:8px}
+.big{font-size:42px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.overs{font-size:26px;font-weight:750;color:var(--gold)}
+.sub{font-size:12px;color:#d2e2da;margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stat{background:#ffffff16;padding:9px;border-radius:10px}.stat b{display:block;font-size:17px}.stat span{font-size:11px;color:#d2e2da}
+h2{font-size:16px;margin:0 0 12px}
+button{border:0;border-radius:11px;padding:13px 8px;font-weight:750;font-size:16px;background:#e9efeb;color:#18372b;cursor:pointer}
+button:active{transform:scale(.98)}button:disabled{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.run4, .run6{background:#d9f1e3;color:#12633c}.danger{background:#ffe4e2;color:#a22b27}.gold{background:#fff0c8;color:#76520a}
+.small{font-size:13px;padding:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button.active{background:var(--green);color:white}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+.history{display:flex;flex-wrap:wrap;gap:6px}.ball{padding:7px 9px;border-radius:8px;background:#edf1ee;font-size:13px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid #edf0ed}th{color:var(--muted);font-weight:600}
+.result{background:#fff4d8;border-radius:12px;padding:12px;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 0 24px}
+</style>
+</head>
+<body>
+<header><div class="top"><span>🏏 MY CRICKET SCORER</span><span class="pill" id="status">MATCH READY</span></div><div style="font-size:12px;color:#d2e2da;margin-top:8px">6 ओवर • दो टीमों का लाइव स्कोर</div></header>
+<main>
+<section class="card">
+ <h2>टीम के नाम</h2>
+ <div class="names"><div><label>पहली टीम</label><input id="teamA" value="Team A" maxlength="22"></div><div><label>दूसरी टीम</label><input id="teamB" value="Team B" maxlength="22"></div></div>
+ <p class="note">मैच शुरू करने से पहले टीमों के नाम बदल सकते हो।</p>
+</section>
+<section class="card">
+ <div class="tabs"><button id="tab0" class="active" onclick="showInnings(0)">पहली पारी</button><button id="tab1" onclick="showInnings(1)">दूसरी पारी</button></div>
+</section>
+<section class="score">
+ <div style="font-size:13px;color:#d2e2da" id="battingName">Team A की बल्लेबाजी</div>
+ <div class="scoreline"><div><div class="big" id="score">0/0</div><div class="sub">RUNS / WICKETS</div></div><div style="text-align:right"><div class="overs" id="overs">0.0</div><div class="sub">OVERS</div></div></div>
+ <div class="stats"><div class="stat"><b id="rr">0.00</b><span>RUN RATE</span></div><div class="stat"><b id="balls">0/36</b><span>LEGAL BALLS</span></div><div class="stat"><b id="remaining">36</b><span>BALLS LEFT</span></div></div>
+ <div class="sub" id="target" style="margin-top:12px"></div>
+</section>
+<section class="card">
+ <h2>रन जोड़ें</h2><div class="grid">
+ <button onclick="add(0,'0')">0</button><button onclick="add(1,'1')">1</button><button onclick="add(2,'2')">2</button>
+ <button onclick="add(3,'3')">3</button><button class="run4" onclick="add(4,'4')">4 FOUR</button><button class="run6" onclick="add(6,'6')">6 SIX</button>
+ </div>
+</section>
+<section class="card">
+ <h2>विकेट और अतिरिक्त रन</h2><div class="grid">
+ <button class="danger" onclick="wicket()">WICKET</button><button class="gold" onclick="add(1,'WD',false)">WIDE +1</button><button class="gold" onclick="add(1,'NB',false)">NO BALL +1</button>
+ <button onclick="add(1,'B',true)">BYE +1</button><button onclick="add(1,'LB',true)">LEG BYE +1</button><button onclick="undo()">↶ UNDO</button>
+ </div><p class="note">Wide/No Ball पर गेंद legal ball में नहीं गिनी जाएगी। इस सरल संस्करण में No Ball पर अतिरिक्त 1 रन दर्ज होता है।</p>
+</section>
+<section class="card">
+ <h2>पारी की जानकारी</h2><div class="row"><button class="small" onclick="finishInnings()">पारी समाप्त करें</button><button class="small danger" onclick="resetMatch()">नया मैच / Reset</button></div>
+ <div id="result" style="margin-top:12px"></div>
+</section>
+<section class="card">
+ <h2>इस पारी की बॉल हिस्ट्री</h2><div class="history" id="history"><span class="note">अभी कोई गेंद दर्ज नहीं हुई।</span></div>
+</section>
+<section class="card">
+ <h2>मैच स्कोरकार्ड</h2><table><thead><tr><th>टीम</th><th>स्कोर</th><th>ओवर</th></tr></thead><tbody id="scorecard"></tbody></table>
+</section>
+<footer>स्कोर इसी फोन के ब्राउज़र में सेव होता है।</footer>
+</main>
+<script>
+const KEY='myCricketScorer_v1';
+let data={names:['Team A','Team B'],innings:[[],[]],active:0,ended:[false,false]};
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.innings&&x.innings.length===2)data=x}catch(e){}}
+function save(){data.names=[document.getElementById('teamA').value||'Team A',document.getElementById('teamB').value||'Team B'];localStorage.setItem(KEY,JSON.stringify(data));render()}
+function totals(i){let ev=data.innings[i];return {runs:ev.reduce((a,e)=>a+e.runs,0),wk:ev.filter(e=>e.wicket).length,balls:ev.filter(e=>e.legal).length}}
+function add(r,label,legal=true){let t=totals(data.active);if(data.ended[data.active]||t.balls>=36||t.wk>=10)return;data.innings[data.active].push({runs:r,label,legal,wicket:false});if(data.active===1&&totals(1).runs>totals(0).runs)data.ended[1]=true;save()}
+function wicket(){let t=totals(data.active);if(data.ended[data.active]||t.balls>=36||t.wk>=10)return;data.innings[data.active].push({runs:0,label:'W',legal:true,wicket:true});save()}
+function undo(){if(data.innings[data.active].length){data.innings[data.active].pop();data.ended[data.active]=false;save()}}
+function showInnings(i){data.active=i;render()}
+function finishInnings(){data.ended[data.active]=true;if(data.active===0){data.active=1}else{}save()}
+function resetMatch(){if(confirm('क्या पूरा मैच रीसेट करना है?')){data={names:[document.getElementById('teamA').value||'Team A',document.getElementById('teamB').value||'Team B'],innings:[[],[]],active:0,ended:[false,false]};save()}}
+function render(){
+ let i=data.active,t=totals(i),other=totals(0),name=data.names[i]||`Team ${i?'B':'A'}`;
+ document.getElementById('teamA').value=data.names[0];document.getElementById('teamB').value=data.names[1];
+ document.getElementById('tab0').classList.toggle('active',i===0);document.getElementById('tab1').classList.toggle('active',i===1);
+ document.getElementById('battingName').textContent=name+' की बल्लेबाजी';
+ document.getElementById('score').textContent=t.runs+'/'+t.wk;
+ document.getElementById('overs').textContent=Math.floor(t.balls/6)+'.'+(t.balls%6);
+ document.getElementById('rr').textContent=t.balls?(t.runs/(t.balls/6)).toFixed(2):'0.00';
+ document.getElementById('balls').textContent=t.balls+'/36';document.getElementById('remaining').textContent=Math.max(0,36-t.balls);
+ document.getElementById('target').textContent=i===1?'लक्ष्य: '+(other.runs+1)+' रन • '+(t.runs>=other.runs+1?'लक्ष्य हासिल!':'अभी '+(other.runs+1-t.runs)+' रन चाहिए'):'पहली पारी';
+ document.getElementById('status').textContent=data.ended[i]?'पारी समाप्त':(t.balls>=36||t.wk>=10?'पारी समाप्त':'LIVE');
+ document.getElementById('history').innerHTML=data.innings[i].length?data.innings[i].slice(-24).map(e=>`<span class="ball" style="${e.wicket?'background:#ffe4e2;color:#a22b27':''}">${e.label}</span>`).join(''):'<span class="note">अभी कोई गेंद दर्ज नहीं हुई।</span>';
+ let a=totals(0),b=totals(1);document.getElementById('scorecard').innerHTML=[0,1].map(j=>{let z=j?b:a;return `<tr><td>${data.names[j]}</td><td><b>${z.runs}/${z.wk}</b></td><td>${Math.floor(z.balls/6)}.${z.balls%6}</td></tr>`}).join('');
+ let res='';if(data.ended[0]&&data.ended[1]){if(a.runs>b.runs)res=`${data.names[0]} ${a.runs-b.runs} रन से जीती!`;else if(b.runs>a.runs)res=`${data.names[1]} ${10-b.wk} विकेट से जीती!`;else res='मैच टाई!'}else if(data.ended[0])res=`${data.names[1]} का लक्ष्य: ${a.runs+1} रन`;document.getElementById('result').innerHTML=res?`<div class="result">${res}</div>`:'<span class="note">दोनों पारियों के बाद मैच का नतीजा यहाँ दिखेगा।</span>';
+}
+load();document.getElementById('teamA').addEventListener('change',save);document.getElementById('teamB').addEventListener('change',save);render();
+</script>
+</body></html>
